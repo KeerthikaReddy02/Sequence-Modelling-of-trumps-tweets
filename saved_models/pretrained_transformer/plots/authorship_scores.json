@@ -1,0 +1,75 @@
+{
+  "classifier_held_out": {
+    "accuracy": 0.9468823191479959,
+    "f1": 0.9468141592920354,
+    "n_test": 22629
+  },
+  "real_trump_test_500": {
+    "n": 500,
+    "trump_pred_rate": 0.946,
+    "mean_trump_prob": 0.8678458471771396
+  },
+  "real_other_test_500": {
+    "n": 500,
+    "trump_pred_rate": 0.044,
+    "mean_trump_prob": 0.13384479526784046
+  },
+  "distilgpt2": {
+    "all_18": {
+      "n": 18,
+      "trump_pred_rate": 1.0,
+      "mean_trump_prob": 0.9664253824816826
+    },
+    "prompted_15": {
+      "n": 15,
+      "trump_pred_rate": 1.0,
+      "mean_trump_prob": 0.9601804838783071
+    },
+    "by_temp": {
+      "0.4": {
+        "n": 6,
+        "trump_pred_rate": 1.0,
+        "mean_trump_prob": 0.9778347648391611
+      },
+      "0.7": {
+        "n": 6,
+        "trump_pred_rate": 1.0,
+        "mean_trump_prob": 0.9563479673601204
+      },
+      "0.9": {
+        "n": 6,
+        "trump_pred_rate": 1.0,
+        "mean_trump_prob": 0.965093415245767
+      }
+    }
+  },
+  "smollm2_360m": {
+    "all_18": {
+      "n": 18,
+      "trump_pred_rate": 0.8888888888888888,
+      "mean_trump_prob": 0.8577532024742435
+    },
+    "prompted_15": {
+      "n": 15,
+      "trump_pred_rate": 1.0,
+      "mean_trump_prob": 0.9352254330893212
+    },
+    "by_temp": {
+      "0.4": {
+        "n": 6,
+        "trump_pred_rate": 1.0,
+        "mean_trump_prob": 0.8905571923886058
+      },
+      "0.7": {
+        "n": 6,
+        "trump_pred_rate": 0.8333333333333334,
+        "mean_trump_prob": 0.8598344716714758
+      },
+      "0.9": {
+        "n": 6,
+        "trump_pred_rate": 0.8333333333333334,
+        "mean_trump_prob": 0.8228679433626489
+      }
+    }
+  }
+}
