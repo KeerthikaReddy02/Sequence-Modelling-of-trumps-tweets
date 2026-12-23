@@ -120,26 +120,32 @@ def run_training(cfg: RunConfig) -> Dict:
     print(f"[{cfg.run_name}] Zero-shot BPC (full): {zeroshot_test['full']['bpc']:.4f}")
 
     # 5. Train with Hugging Face Trainer
-    # Transformers v5 replaced `warmup_ratio` with float `warmup_steps`.
+    # Transformers v5 replaced `warmup_ratio` with float `warmup_steps` and
+    # `group_by_length` with `train_sampling_strategy="group_by_length"`.
     import inspect
 
     ta_params = inspect.signature(TrainingArguments.__init__).parameters
-    warmup_kwargs = (
+    compat_kwargs = (
         {"warmup_ratio": cfg.warmup_ratio}
         if "warmup_ratio" in ta_params
         else {"warmup_steps": cfg.warmup_ratio}
     )
+    if not cfg.pack_sequences:
+        if "train_sampling_strategy" in ta_params:
+            compat_kwargs["train_sampling_strategy"] = "group_by_length"
+        elif "group_by_length" in ta_params:
+            compat_kwargs["group_by_length"] = True
+
     training_args = TrainingArguments(
         output_dir=str(out_dir / "checkpoints"),
         num_train_epochs=cfg.num_epochs,
         learning_rate=cfg.learning_rate,
         weight_decay=cfg.weight_decay,
-        **warmup_kwargs,
+        **compat_kwargs,
         lr_scheduler_type=cfg.lr_scheduler_type,
         per_device_train_batch_size=cfg.per_device_train_batch_size,
         per_device_eval_batch_size=cfg.per_device_eval_batch_size,
         gradient_accumulation_steps=cfg.gradient_accumulation_steps,
-        group_by_length=not cfg.pack_sequences,
         max_grad_norm=cfg.max_grad_norm,
         eval_strategy="steps",
         eval_steps=cfg.eval_steps,
