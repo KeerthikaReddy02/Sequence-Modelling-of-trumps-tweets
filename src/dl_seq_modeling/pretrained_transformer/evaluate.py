@@ -78,9 +78,15 @@ def compute_bpc_bpb(
                     total_chars += max(len(raw_text), 1)
                     total_bytes += max(len(raw_text.encode("utf-8")), 1)
 
-            outputs = model(input_ids=input_ids, attention_mask=attention_mask)
+            amp_dtype = (
+                torch.bfloat16
+                if (device.type == "cuda" and torch.cuda.get_device_capability(0)[0] >= 8)
+                else torch.float16
+            )
+            with torch.amp.autocast("cuda", enabled=(device.type == "cuda"), dtype=amp_dtype):
+                outputs = model(input_ids=input_ids, attention_mask=attention_mask)
             # Manual shift with sum reduction for exact corpus-level BPC
-            shift_logits = outputs.logits[:, :-1, :].contiguous()
+            shift_logits = outputs.logits[:, :-1, :].float().contiguous()
             shift_labels = input_ids[:, 1:].contiguous()
             shift_mask = attention_mask[:, 1:].contiguous()
 

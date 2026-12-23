@@ -97,7 +97,16 @@ def run_training(cfg: RunConfig) -> Dict:
     data_collator = make_data_collator(tokenizer)
 
     # 3. Load pre-trained base model
-    model = AutoModelForCausalLM.from_pretrained(cfg.model_id)
+    # Force fp32 master weights when using fp16 AMP (GradScaler fails on bf16 weights
+    # that transformers v5 loads natively from bf16 checkpoints like SmolLM2 on T4).
+    import inspect
+
+    load_kwargs = {}
+    if precision["fp16"]:
+        fm_params = inspect.signature(AutoModelForCausalLM.from_pretrained).parameters
+        dtype_key = "dtype" if "dtype" in fm_params else "torch_dtype"
+        load_kwargs[dtype_key] = torch.float32
+    model = AutoModelForCausalLM.from_pretrained(cfg.model_id, **load_kwargs)
     model.config.pad_token_id = tokenizer.pad_token_id
     if cfg.gradient_checkpointing:
         model.config.use_cache = False
@@ -122,8 +131,6 @@ def run_training(cfg: RunConfig) -> Dict:
     # 5. Train with Hugging Face Trainer
     # Transformers v5 replaced `warmup_ratio` with float `warmup_steps` and
     # `group_by_length` with `train_sampling_strategy="group_by_length"`.
-    import inspect
-
     ta_params = inspect.signature(TrainingArguments.__init__).parameters
     compat_kwargs = (
         {"warmup_ratio": cfg.warmup_ratio}
