@@ -60,7 +60,8 @@ The main changes are driven by pre-trained weights:
 - Character-level dictionaries were replaced with each model's byte-level BPE subword tokeniser (50,257 tokens for `distilgpt2`; roughly 49k tokens for `SmolLM2`). Byte-level BPE removes `<UNK>` tokens completely and shortens sequences roughly 3 to 5 times compared to characters.
 - An explicit `eos_token` is appended to each post so generation learns where a post ends.
 - Because GPT-2-style tokenisers lack a separate pad token, `pad_token` is set to `eos_token`. Padding uses `-100` as the loss ignore index via `DataCollatorForLanguageModeling(mlm=False)` instead of `0`.
-- Dynamic batch padding (capped at `max_seq_len=512` tokens, with optional sequence packing) replaces fixed 3,225-character padding.
+- Dynamic batch padding (capped at `max_seq_len=512` tokens, with `group_by_length=True` to group similarly sized posts into the same batch) replaces fixed 3,225-character padding. After URL/mention removal, 71,547 non-empty posts remain (1,497 empty posts dropped; median 100 chars, p95 438, p99 848, max 2,933). Only 22 posts (0.03%) exceed 2,000 characters (~500 tokens).
+- HTML entities (such as `&amp;` / `&amp,`) and very short non-empty posts (minimum 1 character) are left untouched to preserve parity with the GRU cleaning pipeline. Earlier ablations showed HTML entity decoding had a negligible effect (mean val BPC 2.0788 vs 2.0776 baseline).
 - Tokenisers are saved together with model weights via `save_pretrained()`, avoiding the separate `char_to_idx.json` dependency.
 - Note that `AutoModelForCausalLM` shifts logits and labels internally during training, unlike the manual `batch[:, :-1]` and `batch[:, 1:]` slicing used in the GRU loop.
 
@@ -137,13 +138,15 @@ For the GRU, Optuna Bayesian optimisation (`TPESampler(seed=42)` and `MedianPrun
 - Pass 1 (categorical, 20 trials, 196.6 min): best trial #12, val loss 1.0594 (`batch_size=32`, `dropout=0.1`, `weight_decay=1e-4`, `lr=6e-4`).
 - Pass 2 (continuous, 20 trials, 202.0 min): best trial #6, val loss 1.0426 (`batch_size=32`, `dropout=0.1195`, `weight_decay=0.0364`, `lr=0.000959`).
 
+For the pre-trained Transformers, this round uses full fine-tuning only (`distilgpt2` and `SmolLM2-360M`). A single preset run per model is executed first rather than a learning-rate sweep, to check convergence and overfitting before spending extra GPU time.
+
 ## 5. Evaluation strategy
 
 Raw subword perplexity and accuracy cannot be compared directly to the GRU's character-level values. Predicting one of ~50k subwords (3 to 5 characters at once) is on a completely different scale from predicting one of 496 characters.
 
 To keep comparisons fair, `src/dl_seq_modeling/pretrained_transformer/evaluate.py` reports:
 
-- Bits Per Character (BPC) and Bits Per Byte (BPB) over the same test posts: total negative log-likelihood in nats, divided by `ln(2)` and total raw characters (or UTF-8 bytes).
+- Bits Per Character (BPC) and Bits Per Byte (BPB) over the same test posts: total negative log-likelihood in nats, divided by `ln(2)` and total raw characters (or UTF-8 bytes). The numerator includes the `eos_token` prediction loss, which is standard for bounded-post language models.
 - Zero-shot BPC before fine-tuning vs fine-tuned BPC after training, isolating how much comes from adaptation rather than prior knowledge.
 - Temporal test slices (`pre_2020`: 2009–2019 vs `post_2020`: 2020–2025) to inspect potential memorisation of older public tweets.
 - Generation diagnostics across fixed prompts (`"Today"`, `"The Democrats"`, `"FAKE NEWS"`, `"We are going to"`, `"Thank you to"`, and unconditional `""`): `distinct-1/2/3`, 3-gram repetition rate, optional TF-IDF classifier score, and manual inspection.

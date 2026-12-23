@@ -139,6 +139,7 @@ def run_training(cfg: RunConfig) -> Dict:
         per_device_train_batch_size=cfg.per_device_train_batch_size,
         per_device_eval_batch_size=cfg.per_device_eval_batch_size,
         gradient_accumulation_steps=cfg.gradient_accumulation_steps,
+        group_by_length=not cfg.pack_sequences,
         max_grad_norm=cfg.max_grad_norm,
         eval_strategy="steps",
         eval_steps=cfg.eval_steps,
