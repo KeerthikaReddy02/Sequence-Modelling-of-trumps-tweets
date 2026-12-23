@@ -78,12 +78,10 @@ def compute_bpc_bpb(
                     total_chars += max(len(raw_text), 1)
                     total_bytes += max(len(raw_text.encode("utf-8")), 1)
 
-            amp_dtype = (
-                torch.bfloat16
-                if (device.type == "cuda" and torch.cuda.get_device_capability(0)[0] >= 8)
-                else torch.float16
-            )
-            with torch.amp.autocast("cuda", enabled=(device.type == "cuda"), dtype=amp_dtype):
+            # Only autocast to bf16 on Ampere+ (cc >= 8). fp16 can overflow
+            # bf16-pretrained models such as SmolLM2 and produce NaN BPC.
+            use_bf16 = device.type == "cuda" and torch.cuda.get_device_capability(0)[0] >= 8
+            with torch.amp.autocast("cuda", enabled=use_bf16, dtype=torch.bfloat16):
                 outputs = model(input_ids=input_ids, attention_mask=attention_mask)
             # Manual shift with sum reduction for exact corpus-level BPC
             shift_logits = outputs.logits[:, :-1, :].float().contiguous()

@@ -97,12 +97,13 @@ def run_training(cfg: RunConfig) -> Dict:
     data_collator = make_data_collator(tokenizer)
 
     # 3. Load pre-trained base model
-    # Force fp32 master weights when using fp16 AMP (GradScaler fails on bf16 weights
-    # that transformers v5 loads natively from bf16 checkpoints like SmolLM2 on T4).
+    # Force fp32 master weights unless bf16 AMP is explicitly enabled.
+    # transformers v5 otherwise loads bf16 checkpoints (e.g. SmolLM2) natively
+    # in bf16, which fails GradScaler under fp16 and runs slower than fp32 on T4.
     import inspect
 
     load_kwargs = {}
-    if precision["fp16"]:
+    if not precision["bf16"]:
         fm_params = inspect.signature(AutoModelForCausalLM.from_pretrained).parameters
         dtype_key = "dtype" if "dtype" in fm_params else "torch_dtype"
         load_kwargs[dtype_key] = torch.float32

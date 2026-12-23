@@ -93,19 +93,22 @@ MODEL_PRESETS: Dict[str, RunConfig] = {
         save_steps=250,
         lora_target_modules=["c_attn", "c_proj"],
     ),
-    # Modern English-focused base model — fits full fine-tuning comfortably on Kaggle T4 (16 GB).
+    # Modern English-focused base model — fits full fine-tuning comfortably on Kaggle/Colab T4 (16 GB).
+    # fp32 avoids fp16 overflow on bf16-pretrained SmolLM2 weights and is faster than emulated bf16 on T4.
     "smollm2_360m": RunConfig(
         run_name="smollm2_360m",
         model_id="HuggingFaceTB/SmolLM2-360M",
         max_seq_len=512,
-        num_epochs=3.0,
+        num_epochs=1.0,
         learning_rate=3e-5,
         per_device_train_batch_size=4,
         per_device_eval_batch_size=8,
         gradient_accumulation_steps=8,
         gradient_checkpointing=True,
-        eval_steps=250,
-        save_steps=250,
+        precision="fp32",
+        eval_steps=450,
+        save_steps=450,
+        save_total_limit=1,
     ),
     # Optional higher-capacity upgrade (recommended with use_lora=True on 16 GB T4).
     "smollm2_1.7b": RunConfig(
