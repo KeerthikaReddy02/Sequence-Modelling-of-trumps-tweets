@@ -146,7 +146,7 @@ Raw subword perplexity and accuracy cannot be compared directly to the GRU's cha
 
 To keep comparisons fair, `src/dl_seq_modeling/pretrained_transformer/evaluate.py` reports:
 
-- Bits Per Character (BPC) and Bits Per Byte (BPB) over the same test posts: total negative log-likelihood in nats, divided by `ln(2)` and total raw characters (or UTF-8 bytes). The numerator includes the `eos_token` prediction loss, which is standard for bounded-post language models.
+- Bits Per Character (BPC) and Bits Per Byte (BPB) over the same test posts: total negative log-likelihood in nats, divided by `ln(2)` and total raw characters (or UTF-8 bytes). The Transformer numerator includes the `eos_token` prediction loss while the GRU has no EOS token, making the comparison slightly conservative in the GRU's favour. Denominators match exactly on `pre_2020` (`430,738` chars, 0 diff) and differ by only 540–594 chars (`~0.06%`) on `full` due to 2 truncated `post_2020` posts.
 - Zero-shot BPC before fine-tuning vs fine-tuned BPC after training, isolating how much comes from adaptation rather than prior knowledge.
 - Temporal test slices (`pre_2020`: 2009–2019 vs `post_2020`: 2020–2025) to inspect potential memorisation of older public tweets.
 - Generation diagnostics across fixed prompts (`"Today"`, `"The Democrats"`, `"FAKE NEWS"`, `"We are going to"`, `"Thank you to"`, and unconditional `""`): `distinct-1/2/3`, 3-gram repetition rate, optional TF-IDF classifier score, and manual inspection.
