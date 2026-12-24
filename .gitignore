@@ -8,3 +8,18 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Pre-trained Transformer checkpoints and large weights
+saved_models/pretrained_transformer/**/*.safetensors
+saved_models/pretrained_transformer/**/*.bin
+saved_models/pretrained_transformer/**/*.pt
+saved_models/pretrained_transformer/**/*.pth
+saved_models/pretrained_transformer/**/optimizer.pt
+saved_models/pretrained_transformer/**/scheduler.pt
+saved_models/pretrained_transformer/**/rng_state.pth
+saved_models/pretrained_transformer/**/checkpoint-*
+data_splits/*.parquet
+data_splits/*.csv
+!saved_models/pretrained_transformer/**/metrics*.json
+!saved_models/pretrained_transformer/**/samples*.jsonl
+!saved_models/pretrained_transformer/**/config.json

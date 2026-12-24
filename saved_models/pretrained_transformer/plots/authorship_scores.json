@@ -1,0 +1,104 @@
+{
+  "classifier_held_out": {
+    "accuracy": 0.9468823191479959,
+    "f1": 0.9468141592920354,
+    "n_test": 22629
+  },
+  "real_trump_test_500": {
+    "n": 500,
+    "trump_pred_rate": 0.946,
+    "mean_trump_prob": 0.8678458471771393
+  },
+  "real_other_test_500": {
+    "n": 500,
+    "trump_pred_rate": 0.044,
+    "mean_trump_prob": 0.1338447952678414
+  },
+  "gru_tuned": {
+    "all_18": {
+      "n": 18,
+      "trump_pred_rate": 0.9444444444444444,
+      "mean_trump_prob": 0.9081273506382167
+    },
+    "prompted_15": {
+      "n": 15,
+      "trump_pred_rate": 0.9333333333333333,
+      "mean_trump_prob": 0.9102596806193932
+    },
+    "by_temp": {
+      "0.4": {
+        "n": 6,
+        "trump_pred_rate": 1.0,
+        "mean_trump_prob": 0.9528367391481352
+      },
+      "0.7": {
+        "n": 6,
+        "trump_pred_rate": 1.0,
+        "mean_trump_prob": 0.9514014536672964
+      },
+      "0.9": {
+        "n": 6,
+        "trump_pred_rate": 0.8333333333333334,
+        "mean_trump_prob": 0.8201438590992178
+      }
+    }
+  },
+  "distilgpt2": {
+    "all_18": {
+      "n": 18,
+      "trump_pred_rate": 1.0,
+      "mean_trump_prob": 0.9664253824816876
+    },
+    "prompted_15": {
+      "n": 15,
+      "trump_pred_rate": 1.0,
+      "mean_trump_prob": 0.960180483878313
+    },
+    "by_temp": {
+      "0.4": {
+        "n": 6,
+        "trump_pred_rate": 1.0,
+        "mean_trump_prob": 0.9778347648391618
+      },
+      "0.7": {
+        "n": 6,
+        "trump_pred_rate": 1.0,
+        "mean_trump_prob": 0.9563479673601322
+      },
+      "0.9": {
+        "n": 6,
+        "trump_pred_rate": 1.0,
+        "mean_trump_prob": 0.9650934152457693
+      }
+    }
+  },
+  "smollm2_360m": {
+    "all_18": {
+      "n": 18,
+      "trump_pred_rate": 0.8888888888888888,
+      "mean_trump_prob": 0.8577532024742466
+    },
+    "prompted_15": {
+      "n": 15,
+      "trump_pred_rate": 1.0,
+      "mean_trump_prob": 0.9352254330893309
+    },
+    "by_temp": {
+      "0.4": {
+        "n": 6,
+        "trump_pred_rate": 1.0,
+        "mean_trump_prob": 0.8905571923886022
+      },
+      "0.7": {
+        "n": 6,
+        "trump_pred_rate": 0.8333333333333334,
+        "mean_trump_prob": 0.8598344716714766
+      },
+      "0.9": {
+        "n": 6,
+        "trump_pred_rate": 0.8333333333333334,
+        "mean_trump_prob": 0.8228679433626612
+      }
+    }
+  }
+}
