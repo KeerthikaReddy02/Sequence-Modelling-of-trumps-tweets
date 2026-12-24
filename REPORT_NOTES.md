@@ -160,16 +160,17 @@ To keep comparisons fair, `src/dl_seq_modeling/pretrained_transformer/evaluate.p
 | Clean | Hand-written Transformer (4L) | 2009–2021 clean | 358 | - | 23.35 | 1.2542 | - | - | - | - | - | - |
 | Clean | LSTM | 2009–2021 clean | 358 | 3.65M | 27.05 | 1.1811 | 1.1650 | 65.40% | 3.2059 | - | - | - |
 | Clean | GRU | 2009–2021 clean | 358 | 2.79M | 22.55 | 1.1182 | 1.1012 | 67.23% | 3.0079 | - | - | - |
-| Tuned | GRU (full data) | 2009–2025 clean | 496 | ~2.8M | - | - | 0.9159 | 72.68% | 2.4989 | ~1.321* | - | - |
+| Tuned | GRU (full data) | 2009–2025 clean | 496 | 2.88M | - | - | 0.9159 | 72.68% | 2.4989 | 1.4406* | 1.5442* | 1.3596* |
 | Control | `distilgpt2` (zero-shot) | 2009–2025 clean | 50,257 | 81.9M | 0 | - | - | - | 81.20* | 1.5999 | 1.6352 | 1.5722 |
 | Control | `distilgpt2` (fine-tuned, 3 ep) | 2009–2025 clean | 50,257 | 81.9M | 27.83 | 2.9095 | - | - | 30.07* | 1.2384 | 1.3157 | 1.1779 |
 | Main | `SmolLM2-360M` (zero-shot) | 2009–2025 clean | ~49k | 361.8M | 0 | - | - | - | 40.96* | 1.4149 | 1.4977 | 1.3501 |
 | Main | `SmolLM2-360M` (fine-tuned, 1 ep) | 2009–2025 clean | ~49k | 361.8M | 73.25 | 2.7222 | - | - | 17.55* | 1.0919 | 1.1783 | 1.0241 |
 
-`*` Subword token perplexity values (`tok_ppl`) are shown for reference only and cannot be compared directly to character-level GRU perplexity. The tuned GRU BPC of ~1.321 is approximated as `0.9159 / ln(2)` and counts `CAP_TOKEN`/`ALLCAP_TOKEN` positions rather than raw characters. BPB (bits per UTF-8 byte) on the full test set: `distilgpt2` 1.5835 → 1.2257; `SmolLM2-360M` 1.4004 → 1.0807. Only 2 test posts were truncated at `max_seq_len=512` (both in `post_2020`).
+`*` Subword token perplexity values (`tok_ppl`) are shown for reference only and cannot be compared directly to character-level GRU perplexity. With the recovered `char_to_idx.json` (496 entries, `<PAD>=0`, `<UNK>=1`, `CAP_TOKEN=257`, `ALLCAP_TOKEN=258`), `gru_best_model.pth` reproduced `gru-tuned.ipynb` exactly (`0.9159` marker loss, `72.68%` acc, `2.4989` PPL, only `24` `<UNK>` tokens across 7,162 test posts). Dividing total NLL by raw characters instead of marker-expanded tokens reveals the tuned GRU's true raw-character BPC is **1.4406** (vs marker-step BPC `1.3213` = `0.9159 / ln(2)`). Full-test UTF-8 BPB: GRU `1.4255`, `distilgpt2` `1.5835 → 1.2257`, `SmolLM2-360M` `1.4004 → 1.0807`. Only 2 test posts were truncated at `max_seq_len=512` (both in `post_2020`).
 
 ### Generation diagnostics (18 samples per model)
 
+- `GRU (tuned)`: average 37.9 words, `distinct-1` 0.521, `distinct-2` 0.832, `distinct-3` 0.923, 3-gram repetition rate 0.006 (note: character-level model still produces non-words like `Tournand` / `smeliable`, dot runs `....`, and bare domains on all 3 unconditional samples).
 - `distilgpt2`: average 50.7 words, `distinct-1` 0.516, `distinct-2` 0.800, `distinct-3` 0.877, 3-gram repetition rate 0.062.
 - `SmolLM2-360M`: average 45.3 words, `distinct-1` 0.565, `distinct-2` 0.871, `distinct-3` 0.946, 3-gram repetition rate 0.009 (nearly 7 times lower repetition than `distilgpt2`).
 
@@ -179,19 +180,20 @@ Refitted using the same setup as `classification_model.ipynb` (held-out accuracy
 
 - Real Trump test posts (500 sample): 94.6% predicted Trump, mean probability 0.868.
 - Real other politicians (500 sample): 4.4% predicted Trump, mean probability 0.134.
+- `GRU (tuned)` (all 18 / prompted 15): 94.4% / 93.3% predicted Trump, mean probability 0.908 / 0.910.
 - `distilgpt2` (all 18 / prompted 15): 100.0% / 100.0% predicted Trump, mean probability 0.966 / 0.960.
 - `SmolLM2-360M` (all 18 / prompted 15): 88.9% / 100.0% predicted Trump, mean probability 0.858 / 0.935.
 
-Note that both models score even higher than real Trump tweets on prompted samples. For `distilgpt2` especially, a mean probability of 0.966 likely reflects over-use of high-weight cliché terms (`MAGA`, `Trump`, `FAKE NEWS`) rather than higher realism. On `SmolLM2-360M`, the drop from 100.0% (prompted) to 88.9% (all 18) comes from the two unconditional (`prompt=""`) samples that emitted Python code after only 1 epoch.
+Note that both pre-trained models score even higher than real Trump tweets on prompted samples. For `distilgpt2` especially, a mean probability of 0.966 likely reflects over-use of high-weight cliché terms (`MAGA`, `Trump`, `FAKE NEWS`) rather than higher realism. On `SmolLM2-360M`, the drop from 100.0% (prompted) to 88.9% (all 18) comes from the two unconditional (`prompt=""`) samples that emitted Python code after only 1 epoch.
 
 ### Key findings from the runs
 
-- Both pre-trained models outperform the tuned GRU on approximate BPC (`1.0919` and `1.2384` vs `~1.321`). `SmolLM2-360M` already scores `1.4149` zero-shot and drops to `1.0919` after a single epoch (`+0.3231` BPC gain).
-- Post-2020 Truth Social posts have lower BPC than pre-2020 tweets even zero-shot on the 2019 `distilgpt2` control (`1.5722` vs `1.6352`). This shows that lower post-2020 BPC is partly driven by text style (longer, more predictable phrasing) rather than pre-training leakage alone.
-- `SmolLM2-360M` generates noticeably more coherent text than `distilgpt2`, which frequently enters emoji or hashtag loops (for example, repeating flag emojis on `"Thank you to"` and `"We are going to"`).
+- Both pre-trained models substantially outperform the tuned GRU on exact raw-character BPC: `SmolLM2-360M` beats the GRU by `+0.3487` BPC (`1.0919` vs `1.4406`), and `distilgpt2` beats it by `+0.2022` BPC (`1.2384` vs `1.4406`). Remarkably, `SmolLM2-360M` zero-shot (`1.4149`) already outperforms the tuned GRU (`1.4406`) on full test BPC.
+- Post-2020 Truth Social posts have lower BPC than pre-2020 tweets across all three models—including the GRU trained from scratch (`1.3596` vs `1.5442`) and zero-shot 2019 `distilgpt2` (`1.5722` vs `1.6352`). This confirms that lower post-2020 BPC is largely driven by text style (longer, more predictable prose) rather than pre-training leakage alone.
+- `SmolLM2-360M` generates noticeably more coherent text than `distilgpt2` (which frequently enters emoji or hashtag loops) and avoids the character-level non-words and dot runs seen in the GRU.
 - Failure cases worth discussing in the report:
   - Unconditional generation (`prompt=""`) in `SmolLM2-360M` occasionally emits Python code, because `eos_token_id` was passed as the start token after only 1 epoch of fine-tuning, triggering its pre-training prior.
-  - Bare domains without `http`/`www` (such as `DonaldJTrump.com/...`) passed through the URL regex untouched and are occasionally reproduced.
+  - Bare domains without `http`/`www` (such as `hannity.com/...`, `rsbnetwork.com/...`, `DonaldJTrump.com/...`) passed through the URL regex untouched. All three unconditional GRU samples and occasional `SmolLM2-360M` outputs reproduced them.
   - Hashtag repetition still appears on short prompts like `"Thank you to"` (for example, `#CelebApprenticeTrumpTrainWreck`).
 
 ## 7. Other limitations and implementation caveats to disclose
@@ -199,7 +201,7 @@ Note that both models score even higher than real Trump tweets on prompted sampl
 - Precision quirk on Tesla T4: `SmolLM2-360M` ships with `bfloat16` weights. Under `transformers` v5, loading them natively caused `GradScaler` to fail under `fp16` AMP, and `fp16` autocast overflowed activations to `NaN` (including zero-shot BPC). Pure `fp32` avoided `NaN` and ran roughly 1.5 times faster than software-emulated `bfloat16` on T4 (`6,724 MB` peak VRAM reported by `torch.cuda.max_memory_allocated` during training with gradient checkpointing).
 - Training duration asymmetry: `distilgpt2` trained for 3 epochs (27.83 min in `fp16`), while `SmolLM2-360M` trained for 1 epoch (73.25 min in `fp32`) to fit safely within Colab T4 session limits. `SmolLM2-360M`'s validation loss was still decreasing (`2.888 → 2.773 → 2.731 → 2.722`), so additional epochs on an L4/A100 GPU with native `bf16` would likely improve it further.
 
-- Missing GRU vocabulary file: `char_to_idx.json` matching `saved_models/gru_best_model.pth` is not committed in the repository, so exact raw-character BPC cannot currently be recomputed for the saved GRU weights.
+- Recovered GRU vocabulary file: `char_to_idx.json` (496 entries) was merged from `main` (`7900ebe`), enabling exact parity verification and true raw-character BPC evaluation for `saved_models/gru_best_model.pth`. Detailed results are saved under `saved_models/gru_eval/`.
 - Fixed padding in GRU: padding every post to 3,225 characters wastes compute on shorter tweets compared to dynamic batch padding.
 - Truncation at 512 tokens: very long Truth Social posts exceeding 512 subword tokens are truncated during evaluation; report the `truncated_posts` count recorded in `metrics.json`.
 - Hardware and tooling: training runs on cloud GPUs (Kaggle T4/P100), as the local Apple M1 has 8 GB RAM and no local virtual environment.

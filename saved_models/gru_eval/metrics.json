@@ -1,0 +1,67 @@
+{
+  "model": "GRULanguageModel (gru_best_model.pth)",
+  "vocab_size": 496,
+  "total_params": 2879984,
+  "architecture": {
+    "embed_size": 128,
+    "hidden_size": 512,
+    "num_layers": 2
+  },
+  "empty_check": {
+    "gru_empty": 151,
+    "raw_empty": 151,
+    "mismatch": 0
+  },
+  "test_slices": {
+    "full": {
+      "num_posts": 7162,
+      "single_char_posts_skipped_in_target": 0,
+      "total_marker_tokens": 1069809,
+      "total_unk_occurrences": 24,
+      "total_raw_chars": 981197,
+      "total_raw_bytes": 991602,
+      "marker_loss_nats": 0.9158649166610155,
+      "marker_accuracy": 0.7267512238165879,
+      "marker_perplexity": 2.498935688583229,
+      "marker_step_bpc": 1.321313773391031,
+      "raw_char_bpc": 1.44064175348853,
+      "raw_byte_bpb": 1.4255249249171393
+    },
+    "pre_2020": {
+      "num_posts": 3994,
+      "single_char_posts_skipped_in_target": 0,
+      "total_marker_tokens": 464006,
+      "total_unk_occurrences": 20,
+      "total_raw_chars": 430738,
+      "total_raw_bytes": 433723,
+      "marker_loss_nats": 0.9936087142403642,
+      "marker_accuracy": 0.7046826980685594,
+      "marker_perplexity": 2.700963913341191,
+      "marker_step_bpc": 1.4334743646186328,
+      "raw_char_bpc": 1.544188592669403,
+      "raw_byte_bpb": 1.5335610655400642
+    },
+    "post_2020": {
+      "num_posts": 3168,
+      "single_char_posts_skipped_in_target": 0,
+      "total_marker_tokens": 605803,
+      "total_unk_occurrences": 4,
+      "total_raw_chars": 550459,
+      "total_raw_bytes": 557879,
+      "marker_loss_nats": 0.8563181869861706,
+      "marker_accuracy": 0.7436542902560733,
+      "marker_perplexity": 2.3544759754748923,
+      "marker_step_bpc": 1.2354060017879764,
+      "raw_char_bpc": 1.359615633682366,
+      "raw_byte_bpb": 1.341532235666088
+    }
+  },
+  "generation_stats": {
+    "num_samples": 18,
+    "avg_words": 37.94444444444444,
+    "distinct_1": 0.5212298682284041,
+    "distinct_2": 0.8315789473684211,
+    "distinct_3": 0.9227202472952086,
+    "rep_rate_3gram": 0.0061823802163833074
+  }
+}
