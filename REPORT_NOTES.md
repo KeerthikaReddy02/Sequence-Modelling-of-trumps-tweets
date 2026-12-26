@@ -70,20 +70,16 @@ From `data-processing-experiments.ipynb` and `Data preprocessing.docx` (`Baselin
 
 Test-set denominator check (7,162 posts): `pre_2020` (3,994 posts) has exact 0-char / 0-byte difference between both models (`430,738` chars, `433,723` bytes). `post_2020` (3,168 posts) differs by 594 chars (`~0.06%`) because 2 posts exceeded `max_seq_len=512`.
 
-## Generation and authorship scores (18 matched samples per model)
+## Generation diversity (18 matched samples per model)
 
 Prompts: `"Today"`, `"The Democrats"`, `"FAKE NEWS"`, `"We are going to"`, `"Thank you to"`, `""` at temperatures `0.4`, `0.7`, `0.9`.
 
-| Model | Avg words | `distinct-1` | `distinct-2` | `distinct-3` | 3-gram rep rate | Trump pred (all 18 / prompted 15) | Mean prob (all 18 / prompted 15) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Real Trump test (500) | - | - | - | - | - | 94.6% | 0.868 |
-| Real other test (500) | - | - | - | - | - | 4.4% | 0.134 |
-| GRU (tuned) | 37.9 | 0.521 | 0.832 | 0.923 | 0.006 | 94.4% / 93.3% | 0.908 / 0.910 |
-| `SmolLM2-360M` | 45.3 | 0.565 | 0.871 | 0.946 | 0.009 | 88.9% / 100.0% | 0.858 / 0.935 |
+| Model | Avg words | `distinct-1` | `distinct-2` | `distinct-3` | 3-gram rep rate |
+|---|---:|---:|---:|---:|---:|
+| GRU (tuned) | 37.9 | 0.521 | 0.832 | 0.923 | 0.006 |
+| `SmolLM2-360M` | 45.3 | 0.565 | 0.871 | 0.946 | 0.009 |
 
-Note: the authorship refit used the full 56,571 rows of `fschlatt/trump-tweets` rather than the deduplicated 44,593 rows in `classification_model.ipynb` (held-out accuracy 0.9469, macro F1 0.9468, `n=22,629`).
-
-Saved charts: `saved_models/pretrained_transformer/plots/bpc_comparison.png` and `loss_curves.png`. Raw files: `saved_models/gru_eval/`, `saved_models/pretrained_transformer/smollm2_360m/`, and `plots/authorship_scores.json`.
+Saved charts: `saved_models/pretrained_transformer/plots/bpc_comparison.png` and `loss_curves.png`. Raw files: `saved_models/gru_eval/` and `saved_models/pretrained_transformer/smollm2_360m/`.
 
 ## Hand-written transformer vs `SmolLM2-360M`
 
@@ -97,6 +93,6 @@ Saved charts: `saved_models/pretrained_transformer/plots/bpc_comparison.png` and
 - Post-2020 Truth Social posts have lower BPC than pre-2020 tweets for both models, including the scratch-trained GRU, showing that text predictability contributes alongside any pre-training overlap.
 - Concrete failure examples:
   - GRU: non-words (`Tournand`, `Mandans`, `smeliable`), dot runs (`....`), and bare domains on all 3 unconditional samples (`hannity.com/...`, `humanessevance.com/...`).
-  - `SmolLM2-360M`: source code leak on all 3 unconditional samples (C++ `#include "stdafx.h"` at `T=0.4`, Python `# -*- coding: utf-8 -*-` at `T=0.7` and `T=0.9`) when seeded with `eos_token_id` after 1 epoch (the two Python samples were predicted non-Trump while the C++ sample still scored as Trump); occasional bare domains (`DonaldJTrump.com/...`, `rumble.com/...`) and hashtag loops (`#CelebApprenticeTrumpTrainWreck`).
+  - `SmolLM2-360M`: source code leak on all 3 unconditional samples (C++ `#include "stdafx.h"` at `T=0.4`, Python `# -*- coding: utf-8 -*-` at `T=0.7` and `T=0.9`) when seeded with `eos_token_id` after 1 epoch; occasional bare domains (`DonaldJTrump.com/...`, `rumble.com/...`) and hashtag loops (`#CelebApprenticeTrumpTrainWreck`).
 - `SmolLM2-360M` trained for only 1 epoch in `fp32` (val loss still falling: `2.888 → 2.773 → 2.731 → 2.722`) because `fp16` autocast overflowed its `bfloat16`-pretrained weights to `NaN` on T4, and `fp32` ran faster than emulated `bf16` on T4.
 - Hand-written transformer has no saved checkpoint, so only its 2009–2021 val loss (`1.2542`) is reported.

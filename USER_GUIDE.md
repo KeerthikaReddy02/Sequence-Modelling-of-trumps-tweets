@@ -10,7 +10,7 @@ This guide shows how to find your way around the repository, inspect the saved r
 - `notebooks/` — RNN, hand-written transformer, Optuna tuning, and `smollm2-pretrained-transformer.ipynb` notebooks.
 - `char_to_idx.json` and `saved_models/gru_best_model.pth` — character vocabulary (496 entries) and trained weights for the tuned GRU.
 - `saved_models/gru_eval/` — exact GRU evaluation metrics and 18 benchmark samples.
-- `saved_models/pretrained_transformer/` — metrics, generated samples, authorship scores, and PNG charts for `SmolLM2-360M`. Full transformer weight files are ignored in git.
+- `saved_models/pretrained_transformer/` — metrics, generated samples, and PNG charts for `SmolLM2-360M`. Full transformer weight files are ignored in git.
 
 ## 2. Checking results without retraining
 
@@ -19,7 +19,6 @@ If you only want to review the final results, you do not need a GPU or to instal
 - Open `saved_models/pretrained_transformer/plots/bpc_comparison.png` and `loss_curves.png` for the main charts.
 - Read `saved_models/gru_eval/metrics.json` and `saved_models/pretrained_transformer/smollm2_360m/metrics.json` for exact loss, BPC, BPB, token stats, and runtime.
 - Read `samples.jsonl` in each of those two folders to inspect generated text side by side.
-- Read `saved_models/pretrained_transformer/plots/authorship_scores.json` for the TF-IDF classifier scores.
 
 ## 3. Environment setup
 

@@ -31,7 +31,7 @@ Open and run `notebooks/smollm2-pretrained-transformer.ipynb` on a CUDA GPU (for
 - `saved_models/`
   - `gru_best_model.pth` — trained weights for the tuned GRU
   - `gru_eval/` — exact GRU test metrics and benchmark samples
-  - `pretrained_transformer/` — saved metrics, samples, authorship scores, and plots (large model weights are gitignored)
+  - `pretrained_transformer/` — saved metrics, samples, and plots (large model weights are gitignored)
 
 ## Documentation
 
