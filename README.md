@@ -14,15 +14,9 @@ Sequence modelling of Donald Trump's public social media posts (2009–2025): ch
 uv sync
 ```
 
-## Run pre-trained transformer scripts
+## Run SmolLM2-360M fine-tuning
 
-```shell
-PYTHONPATH=src python -m dl_seq_modeling.pretrained_transformer.train --preset smollm2_360m
-
-PYTHONPATH=src python -m dl_seq_modeling.pretrained_transformer.generate \
-  --model-dir saved_models/pretrained_transformer/smollm2_360m/best_model \
-  --output-jsonl saved_models/pretrained_transformer/smollm2_360m/samples.jsonl
-```
+Open and run `notebooks/smollm2-pretrained-transformer.ipynb` on a CUDA GPU (for example, Colab or Kaggle T4). The model wrapper lives in `src/dl_seq_modeling/models/pretrained_transformer.py` alongside `gru.py` and `lstm.py`.
 
 ## Project structure
 
@@ -30,11 +24,10 @@ PYTHONPATH=src python -m dl_seq_modeling.pretrained_transformer.generate \
 - `src/dl_seq_modeling/`
   - `dataset.py` — shared loader and year-stratified 80/10/10 split (`seed=42`)
   - `dataset/` — raw and combined CSV datasets, merging and ablation notebooks
-  - `models/` — `gru.py`, `lstm.py`, hand-written `transformer.ipynb`, and `classification_model.ipynb`
-  - `pretrained_transformer/` — `config.py`, `preprocess.py`, `train.py`, `evaluate.py`, `generate.py`
+  - `models/` — `gru.py`, `lstm.py`, `pretrained_transformer.py`, hand-written `transformer.ipynb`, and `classification_model.ipynb`
 - `notebooks/`
   - Baseline, preprocessing, and Optuna tuning notebooks for the LSTM, GRU, and hand-written transformer
-  - `pretrained_transformer/` — runner and comparison notebooks (`01`, `03`, and `04`)
+  - `smollm2-pretrained-transformer.ipynb` — data cleaning, fine-tuning, generation, and GRU comparison for `SmolLM2-360M`
 - `saved_models/`
   - `gru_best_model.pth` — trained weights for the tuned GRU
   - `gru_eval/` — exact GRU test metrics and benchmark samples

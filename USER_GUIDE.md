@@ -6,9 +6,8 @@ This guide shows how to find your way around the repository, inspect the saved r
 
 - `src/dl_seq_modeling/dataset/combined_tweets.csv` — merged Twitter (2009–2021) and Truth Social (2022–2025) dataset used by the final models. The merging and preprocessing ablation notebooks sit in the same folder.
 - `src/dl_seq_modeling/dataset.py` — shared loader and year-stratified 80/10/10 split (`seed=42`). All final models use this split.
-- `src/dl_seq_modeling/models/` — PyTorch definitions for the GRU (`gru.py`) and LSTM (`lstm.py`), the hand-written transformer notebook (`transformer.ipynb`), and the TF-IDF authorship classifier (`classification_model.ipynb`).
-- `src/dl_seq_modeling/pretrained_transformer/` — Python modules for full fine-tuning, evaluation (BPC/BPB and diversity), and sample generation for `SmolLM2-360M`.
-- `notebooks/` — earlier RNN, hand-written transformer, and Optuna tuning notebooks. Runner and comparison notebooks for the pre-trained models live in `notebooks/pretrained_transformer/`.
+- `src/dl_seq_modeling/models/` — PyTorch definitions for the GRU (`gru.py`), LSTM (`lstm.py`), and pre-trained causal transformer wrapper (`pretrained_transformer.py`), plus the hand-written transformer notebook (`transformer.ipynb`) and TF-IDF authorship classifier (`classification_model.ipynb`).
+- `notebooks/` — RNN, hand-written transformer, Optuna tuning, and `smollm2-pretrained-transformer.ipynb` notebooks.
 - `char_to_idx.json` and `saved_models/gru_best_model.pth` — character vocabulary (496 entries) and trained weights for the tuned GRU.
 - `saved_models/gru_eval/` — exact GRU evaluation metrics and 18 benchmark samples.
 - `saved_models/pretrained_transformer/` — metrics, generated samples, authorship scores, and PNG charts for `SmolLM2-360M`. Full transformer weight files are ignored in git.
@@ -32,34 +31,11 @@ uv sync
 
 Note that `pyproject.toml` points PyTorch to the `pytorch-cu132` wheel index. On macOS or CPU-only machines, `uv sync` will not install CUDA wheels cleanly. In practice, training should run on a cloud GPU such as Google Colab or Kaggle (a T4 16 GB GPU is enough), where `torch`, `transformers`, `datasets`, `accelerate`, `pandas`, and `scikit-learn` are usually pre-installed.
 
-## 4. Running the pre-trained transformer pipeline
+## 4. Running the SmolLM2-360M notebook
 
-All commands below assume you run them from the repository root with `PYTHONPATH=src`.
+Open and run `notebooks/smollm2-pretrained-transformer.ipynb` on a CUDA GPU (for example, Google Colab or Kaggle T4). It follows the same linear structure as `data-processing-transformer-tweets.ipynb` and `gru-tuned.ipynb`: data loading, year-stratified split, cleaning, tokenisation, model loading via `PretrainedTransformerLanguageModel` in `src/dl_seq_modeling/models/pretrained_transformer.py`, zero-shot and fine-tuned BPC/BPB evaluation, sample generation, and comparison against the tuned GRU.
 
-First, check the shared data split and subword token lengths by running `notebooks/pretrained_transformer/01_data_splits_and_tok_check.ipynb`.
-
-To fine-tune a model and evaluate both zero-shot and fine-tuned BPC:
-
-```shell
-# Full fine-tuning, fp32 on T4, 1 epoch, ~73 min
-PYTHONPATH=src python -m dl_seq_modeling.pretrained_transformer.train --preset smollm2_360m
-```
-
-Useful optional flags on `train.py`: `--csv-path`, `--output-dir`, `--epochs`, `--lr`, and `--max-seq-len`.
-
-Outputs are written to `saved_models/pretrained_transformer/<preset>/`, including `best_model/` (weights and tokeniser saved together), `checkpoints/`, and `metrics.json`.
-
-To generate the 18 benchmark samples (6 prompts across temperatures `0.4`, `0.7`, and `0.9`):
-
-```shell
-PYTHONPATH=src python -m dl_seq_modeling.pretrained_transformer.generate \
-  --model-dir saved_models/pretrained_transformer/smollm2_360m/best_model \
-  --output-jsonl saved_models/pretrained_transformer/smollm2_360m/samples.jsonl
-```
-
-You can also pass `--temperatures`, `--max-new-tokens`, or `--seed`.
-
-If you prefer notebooks, `03_finetune_smollm2.ipynb` wraps the same Python functions. Once metrics and samples are in place, run `04_compare_models.ipynb` to print the comparison table, plot BPC and the loss curve, inspect `T=0.7` samples side by side, and view the saved authorship scores.
+Outputs are written to `saved_models/pretrained_transformer/smollm2_360m/`, including `best_model/` (weights and tokeniser saved together), `checkpoints/`, `metrics.json`, and `samples.jsonl`.
 
 ## 5. Working with the tuned GRU
 
@@ -71,6 +47,6 @@ When passing prompts to the GRU, apply `add_cap_markers()` first and decode outp
 
 - Older baseline and tuning notebooks were run on Kaggle and contain hardcoded paths such as `/kaggle/input/...` or `/kaggle/working/...`. Update those paths if you re-run them elsewhere.
 - Do not switch `SmolLM2-360M` to `fp16` on a T4 GPU. It was pre-trained in `bfloat16` and overflows to `NaN` under `fp16` autocast; the preset uses `fp32` for stability and speed on T4. On an L4 or A100 GPU, you can switch to `bf16` (the automatic detector does this when `precision="auto"`).
-- `train.py` handles both `transformers` v4 and v5 argument names (`warmup_ratio` vs float `warmup_steps`, and `group_by_length` vs `train_sampling_strategy`).
+- The notebook handles both `transformers` v4 and v5 argument names (`warmup_ratio` vs float `warmup_steps`, `group_by_length` vs `train_sampling_strategy`, and `dtype` vs `torch_dtype`).
 - If you run long jobs via Google Colab CLI, launch the training script detached and keep a short heartbeat active so idle timeouts do not drop the VM mid-run.
 - When you change cleaning rules, remember that bare domains without `http` or `www` (such as `hannity.com/...`) are not caught by the current URL regex.
