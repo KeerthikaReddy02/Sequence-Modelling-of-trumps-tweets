@@ -1,7 +1,6 @@
 """Full fine-tuning script for pre-trained causal transformers.
 
 Examples:
-    python -m dl_seq_modeling.pretrained_transformer.train --preset distilgpt2
     python -m dl_seq_modeling.pretrained_transformer.train --preset smollm2_360m
 """
 
@@ -193,7 +192,7 @@ def run_training(cfg: RunConfig) -> Dict:
 
 def parse_args() -> RunConfig:
     parser = argparse.ArgumentParser(description="Fine-tune a pre-trained causal LM on Trump posts.")
-    parser.add_argument("--preset", type=str, default="distilgpt2")
+    parser.add_argument("--preset", type=str, default="smollm2_360m")
     parser.add_argument("--csv-path", type=str, default=None)
     parser.add_argument("--output-dir", type=str, default=None)
     parser.add_argument("--epochs", type=float, default=None)

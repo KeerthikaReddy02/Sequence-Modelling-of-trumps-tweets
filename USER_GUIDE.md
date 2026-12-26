@@ -7,19 +7,19 @@ This guide shows how to find your way around the repository, inspect the saved r
 - `src/dl_seq_modeling/dataset/combined_tweets.csv` — merged Twitter (2009–2021) and Truth Social (2022–2025) dataset used by the final models. The merging and preprocessing ablation notebooks sit in the same folder.
 - `src/dl_seq_modeling/dataset.py` — shared loader and year-stratified 80/10/10 split (`seed=42`). All final models use this split.
 - `src/dl_seq_modeling/models/` — PyTorch definitions for the GRU (`gru.py`) and LSTM (`lstm.py`), the hand-written transformer notebook (`transformer.ipynb`), and the TF-IDF authorship classifier (`classification_model.ipynb`).
-- `src/dl_seq_modeling/pretrained_transformer/` — Python modules for full fine-tuning, evaluation (BPC/BPB and diversity), and sample generation for `distilgpt2` and `SmolLM2-360M`.
+- `src/dl_seq_modeling/pretrained_transformer/` — Python modules for full fine-tuning, evaluation (BPC/BPB and diversity), and sample generation for `SmolLM2-360M`.
 - `notebooks/` — earlier RNN, hand-written transformer, and Optuna tuning notebooks. Runner and comparison notebooks for the pre-trained models live in `notebooks/pretrained_transformer/`.
 - `char_to_idx.json` and `saved_models/gru_best_model.pth` — character vocabulary (496 entries) and trained weights for the tuned GRU.
 - `saved_models/gru_eval/` — exact GRU evaluation metrics and 18 benchmark samples.
-- `saved_models/pretrained_transformer/` — metrics, generated samples, authorship scores, and PNG charts for `distilgpt2` and `SmolLM2-360M`. Full transformer weight files are ignored in git.
+- `saved_models/pretrained_transformer/` — metrics, generated samples, authorship scores, and PNG charts for `SmolLM2-360M`. Full transformer weight files are ignored in git.
 
 ## 2. Checking results without retraining
 
 If you only want to review the final results, you do not need a GPU or to install heavy packages:
 
 - Open `saved_models/pretrained_transformer/plots/bpc_comparison.png` and `loss_curves.png` for the main charts.
-- Read `saved_models/gru_eval/metrics.json`, `saved_models/pretrained_transformer/distilgpt2/metrics.json`, and `saved_models/pretrained_transformer/smollm2_360m/metrics.json` for exact loss, BPC, BPB, token stats, and runtime.
-- Read `samples.jsonl` in each of those three folders to inspect generated text side by side.
+- Read `saved_models/gru_eval/metrics.json` and `saved_models/pretrained_transformer/smollm2_360m/metrics.json` for exact loss, BPC, BPB, token stats, and runtime.
+- Read `samples.jsonl` in each of those two folders to inspect generated text side by side.
 - Read `saved_models/pretrained_transformer/plots/authorship_scores.json` for the TF-IDF classifier scores.
 
 ## 3. Environment setup
@@ -41,10 +41,7 @@ First, check the shared data split and subword token lengths by running `noteboo
 To fine-tune a model and evaluate both zero-shot and fine-tuned BPC:
 
 ```shell
-# 2019 control model (full fine-tuning, fp16 on T4, 3 epochs, ~28 min)
-PYTHONPATH=src python -m dl_seq_modeling.pretrained_transformer.train --preset distilgpt2
-
-# Main modern model (full fine-tuning, fp32 on T4, 1 epoch, ~73 min)
+# Full fine-tuning, fp32 on T4, 1 epoch, ~73 min
 PYTHONPATH=src python -m dl_seq_modeling.pretrained_transformer.train --preset smollm2_360m
 ```
 
@@ -56,13 +53,13 @@ To generate the 18 benchmark samples (6 prompts across temperatures `0.4`, `0.7`
 
 ```shell
 PYTHONPATH=src python -m dl_seq_modeling.pretrained_transformer.generate \
-  --model-dir saved_models/pretrained_transformer/distilgpt2/best_model \
-  --output-jsonl saved_models/pretrained_transformer/distilgpt2/samples.jsonl
+  --model-dir saved_models/pretrained_transformer/smollm2_360m/best_model \
+  --output-jsonl saved_models/pretrained_transformer/smollm2_360m/samples.jsonl
 ```
 
-Replace `distilgpt2` with `smollm2_360m` for the second model. You can also pass `--temperatures`, `--max-new-tokens`, or `--seed`.
+You can also pass `--temperatures`, `--max-new-tokens`, or `--seed`.
 
-If you prefer notebooks, `02_finetune_distilgpt2.ipynb` and `03_finetune_smollm2.ipynb` wrap the same Python functions. Once metrics and samples are in place, run `04_compare_models.ipynb` to print the comparison table, plot BPC and loss curves, inspect `T=0.7` samples side by side, and view the saved authorship scores.
+If you prefer notebooks, `03_finetune_smollm2.ipynb` wraps the same Python functions. Once metrics and samples are in place, run `04_compare_models.ipynb` to print the comparison table, plot BPC and the loss curve, inspect `T=0.7` samples side by side, and view the saved authorship scores.
 
 ## 5. Working with the tuned GRU
 

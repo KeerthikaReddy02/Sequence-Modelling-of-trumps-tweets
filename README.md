@@ -1,6 +1,6 @@
 # Deep Learning Sequence Modelling
 
-Sequence modelling of Donald Trump's public social media posts (2009–2025): character-level LSTM, GRU, and hand-written transformer baselines compared against full fine-tuning of two pre-trained causal transformers (`distilbert/distilgpt2` and `HuggingFaceTB/SmolLM2-360M`).
+Sequence modelling of Donald Trump's public social media posts (2009–2025): character-level LSTM, GRU, and hand-written transformer baselines compared against full fine-tuning of a pre-trained causal transformer (`HuggingFaceTB/SmolLM2-360M`).
 
 ## Requirements
 
@@ -17,12 +17,11 @@ uv sync
 ## Run pre-trained transformer scripts
 
 ```shell
-PYTHONPATH=src python -m dl_seq_modeling.pretrained_transformer.train --preset distilgpt2
 PYTHONPATH=src python -m dl_seq_modeling.pretrained_transformer.train --preset smollm2_360m
 
 PYTHONPATH=src python -m dl_seq_modeling.pretrained_transformer.generate \
-  --model-dir saved_models/pretrained_transformer/distilgpt2/best_model \
-  --output-jsonl saved_models/pretrained_transformer/distilgpt2/samples.jsonl
+  --model-dir saved_models/pretrained_transformer/smollm2_360m/best_model \
+  --output-jsonl saved_models/pretrained_transformer/smollm2_360m/samples.jsonl
 ```
 
 ## Project structure
@@ -35,7 +34,7 @@ PYTHONPATH=src python -m dl_seq_modeling.pretrained_transformer.generate \
   - `pretrained_transformer/` — `config.py`, `preprocess.py`, `train.py`, `evaluate.py`, `generate.py`
 - `notebooks/`
   - Baseline, preprocessing, and Optuna tuning notebooks for the LSTM, GRU, and hand-written transformer
-  - `pretrained_transformer/` — runner and comparison notebooks (`01` to `04`)
+  - `pretrained_transformer/` — runner and comparison notebooks (`01`, `03`, and `04`)
 - `saved_models/`
   - `gru_best_model.pth` — trained weights for the tuned GRU
   - `gru_eval/` — exact GRU test metrics and benchmark samples

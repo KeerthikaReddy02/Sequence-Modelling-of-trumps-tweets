@@ -66,19 +66,6 @@ class RunConfig:
 
 
 MODEL_PRESETS: Dict[str, RunConfig] = {
-    # 2019 control model (no exposure to 2020-2025 Truth Social posts)
-    "distilgpt2": RunConfig(
-        run_name="distilgpt2",
-        model_id="distilbert/distilgpt2",
-        max_seq_len=512,
-        num_epochs=3.0,
-        learning_rate=5e-5,
-        per_device_train_batch_size=8,
-        per_device_eval_batch_size=8,
-        gradient_accumulation_steps=4,
-        eval_steps=250,
-        save_steps=250,
-    ),
     # Modern English-focused base model. fp32 avoids fp16 overflow on T4 and runs faster than emulated bf16.
     "smollm2_360m": RunConfig(
         run_name="smollm2_360m",
