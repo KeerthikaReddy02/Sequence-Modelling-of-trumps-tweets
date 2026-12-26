@@ -1,13 +1,7 @@
-"""Lightweight preprocessing and tokenization for pre-trained causal LMs.
+"""Cleaning and subword tokenisation for pre-trained causal language models.
 
-Key difference from the GRU pipeline:
-  - NO lowercasing and NO private-use ``CAP_TOKEN`` / ``ALLCAP_TOKEN`` markers.
-    Pre-trained subword tokenizers encode casing, punctuation, and whole words
-    natively; replacing capitals with ``\\uE003`` / ``\\uE004`` creates
-    out-of-distribution tokens that degrade pre-trained embeddings.
-  - Appends ``tokenizer.eos_token`` so generation learns natural post endings.
-  - Dynamic batch padding (via ``DataCollatorForLanguageModeling(mlm=False)``)
-    or optional sequence packing instead of padding every post to 3,225 chars.
+Removes URLs, @mentions, and extra whitespace while keeping original casing,
+because pre-trained BPE tokenisers handle capitals natively.
 """
 
 from __future__ import annotations
@@ -23,25 +17,23 @@ _WS_RE = re.compile(r"\s+")
 
 
 def clean_text(text: str) -> str:
-    """Apply lightweight, casing-preserving cleaning to a single post."""
+    """Clean one post while preserving capitalisation."""
     if not isinstance(text, str):
         text = "" if text is None else str(text)
     text = _URL_RE.sub("", text)
     text = _MENTION_RE.sub("", text)
-    text = _WS_RE.sub(" ", text).strip()
-    return text
+    return _WS_RE.sub(" ", text).strip()
 
 
 def clean_dataframe(df: pd.DataFrame) -> pd.DataFrame:
-    """Clean ``df['text']`` while preserving capitalization and drop empty rows."""
+    """Clean df['text'] and drop rows that become empty."""
     out = df.copy()
     out["text"] = out["text"].astype(str).map(clean_text)
-    out = out[out["text"] != ""].reset_index(drop=True)
-    return out
+    return out[out["text"] != ""].reset_index(drop=True)
 
 
 def load_tokenizer(model_id: str):
-    """Load a Hugging Face tokenizer configured for causal LM training."""
+    """Load a Hugging Face tokeniser configured for causal LM training."""
     from transformers import AutoTokenizer
 
     tokenizer = AutoTokenizer.from_pretrained(model_id)
@@ -52,7 +44,7 @@ def load_tokenizer(model_id: str):
 
 
 def compute_token_length_stats(texts: List[str], tokenizer) -> Dict[str, float]:
-    """Summarize subword token lengths (useful for choosing ``max_seq_len``)."""
+    """Summarise subword token lengths across a list of posts."""
     import numpy as np
 
     lengths = np.array([len(ids) for ids in tokenizer(texts, add_special_tokens=False)["input_ids"]])
@@ -70,45 +62,12 @@ def compute_token_length_stats(texts: List[str], tokenizer) -> Dict[str, float]:
     }
 
 
-def _pack_token_chunks(
-    token_id_lists: List[List[int]],
-    block_size: int,
-) -> Dict[str, List[List[int]]]:
-    """Concatenate tokenized posts and slice into contiguous ``block_size`` chunks."""
-    flat: List[int] = []
-    for ids in token_id_lists:
-        flat.extend(ids)
-    total_len = (len(flat) // block_size) * block_size
-    if total_len == 0:
-        return {"input_ids": [], "attention_mask": []}
-    chunks = [flat[i : i + block_size] for i in range(0, total_len, block_size)]
-    masks = [[1] * block_size for _ in chunks]
-    return {"input_ids": chunks, "attention_mask": masks}
-
-
-def build_hf_dataset(
-    df: pd.DataFrame,
-    tokenizer,
-    max_seq_len: int = 512,
-    pack_sequences: bool = False,
-):
-    """Tokenize a cleaned DataFrame into a Hugging Face ``Dataset``.
-
-    Each post has ``tokenizer.eos_token`` appended so the model learns when a
-    tweet/post ends. Labels are created automatically by
-    ``DataCollatorForLanguageModeling(mlm=False)`` with ``-100`` on pads.
-    """
+def build_hf_dataset(df: pd.DataFrame, tokenizer, max_seq_len: int = 512):
+    """Tokenise cleaned posts with an appended EOS token (padded per batch later)."""
     from datasets import Dataset
 
     eos = tokenizer.eos_token or ""
-    texts = [f"{t}{eos}" for t in df["text"].tolist()]
-
-    if pack_sequences:
-        encoded = tokenizer(texts, add_special_tokens=False, truncation=False)["input_ids"]
-        packed = _pack_token_chunks(encoded, block_size=max_seq_len)
-        return Dataset.from_dict(packed)
-
-    ds = Dataset.from_dict({"text": texts})
+    ds = Dataset.from_dict({"text": [f"{t}{eos}" for t in df["text"].tolist()]})
 
     def _tokenize(batch):
         return tokenizer(

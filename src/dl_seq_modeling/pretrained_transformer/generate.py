@@ -1,4 +1,4 @@
-"""Standardized tweet/post generation script for saved Transformer checkpoints."""
+"""Generate benchmark samples from a saved transformer checkpoint."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from typing import Dict, List
 from .config import DEFAULT_BENCHMARK_PROMPTS
 
 
-def load_for_generation(model_dir: str | Path, is_lora: bool = False):
+def load_for_generation(model_dir: str | Path):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -21,15 +21,7 @@ def load_for_generation(model_dir: str | Path, is_lora: bool = False):
     tokenizer = AutoTokenizer.from_pretrained(str(model_dir))
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
-
-    if is_lora:
-        from peft import AutoPeftModelForCausalLM
-
-        model = AutoPeftModelForCausalLM.from_pretrained(str(model_dir))
-    else:
-        model = AutoModelForCausalLM.from_pretrained(str(model_dir))
-
-    model.to(device).eval()
+    model = AutoModelForCausalLM.from_pretrained(str(model_dir)).to(device).eval()
     return model, tokenizer, device
 
 
@@ -44,7 +36,7 @@ def generate_samples(
     max_new_tokens: int = 120,
     seed: int = 42,
 ) -> List[Dict]:
-    """Generate continuations across prompts and temperatures."""
+    """Generate continuations across fixed prompts and temperatures."""
     import torch
 
     records: List[Dict] = []
@@ -72,14 +64,13 @@ def generate_samples(
                     pad_token_id=tokenizer.pad_token_id,
                 )
 
-            text = tokenizer.decode(out_ids[0], skip_special_tokens=True).strip()
             records.append(
                 {
                     "prompt": prompt,
                     "temperature": float(temp),
                     "top_p": float(top_p),
                     "repetition_penalty": float(repetition_penalty),
-                    "generated_text": text,
+                    "generated_text": tokenizer.decode(out_ids[0], skip_special_tokens=True).strip(),
                 }
             )
     return records
@@ -98,13 +89,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Generate benchmark samples from a saved model.")
     parser.add_argument("--model-dir", type=str, required=True)
     parser.add_argument("--output-jsonl", type=str, required=True)
-    parser.add_argument("--is-lora", action="store_true")
     parser.add_argument("--temperatures", type=float, nargs="+", default=[0.4, 0.7, 0.9])
     parser.add_argument("--max-new-tokens", type=int, default=120)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
-    model, tokenizer, device = load_for_generation(args.model_dir, is_lora=args.is_lora)
+    model, tokenizer, device = load_for_generation(args.model_dir)
     records = generate_samples(
         model,
         tokenizer,
