@@ -1,5 +1,3 @@
-import inspect
-
 import torch
 import torch.nn as nn
 from transformers import AutoModelForCausalLM
@@ -16,10 +14,7 @@ class PretrainedTransformerLanguageModel(nn.Module):
     ):
         super(PretrainedTransformerLanguageModel, self).__init__()
 
-        load_kwargs = {}
-        if torch_dtype is not None:
-            fm_params = inspect.signature(AutoModelForCausalLM.from_pretrained).parameters
-            load_kwargs["dtype" if "dtype" in fm_params else "torch_dtype"] = torch_dtype
+        load_kwargs = {"dtype": torch_dtype} if torch_dtype is not None else {}
 
         self.model = AutoModelForCausalLM.from_pretrained(model_id, **load_kwargs)
         self.config = self.model.config
