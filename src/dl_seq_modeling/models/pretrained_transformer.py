@@ -32,3 +32,6 @@ class PretrainedTransformerLanguageModel(nn.Module):
             attention_mask=attention_mask,
             labels=labels,
         )
+
+    def generate(self, **kwargs):
+        return self.model.generate(**kwargs)
