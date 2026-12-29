@@ -1,0 +1,46 @@
+{
+  "test_slices": {
+    "pre_2020": {
+      "num_posts": 3795,
+      "total_raw_chars": 422190,
+      "total_raw_bytes": 424873,
+      "total_target_tokens": 455135,
+      "total_correct": 320767,
+      "total_loss_nats": 450597.15240478516,
+      "truncated_posts": 0,
+      "marker_loss_nats": 0.9900296668126713,
+      "marker_accuracy": 0.7047733090182033,
+      "marker_perplexity": 2.691314313882524,
+      "raw_char_bpc": 1.5397671124684906,
+      "raw_byte_bpb": 1.5300437476918327
+    },
+    "post_2020": {
+      "num_posts": 2265,
+      "total_raw_chars": 495339,
+      "total_raw_bytes": 501589,
+      "total_target_tokens": 544722,
+      "total_correct": 403442,
+      "total_loss_nats": 469310.08044433594,
+      "truncated_posts": 0,
+      "marker_loss_nats": 0.8615588877341762,
+      "marker_accuracy": 0.7406383439626084,
+      "marker_perplexity": 2.3668474688127343,
+      "raw_char_bpc": 1.3668847510416986,
+      "raw_byte_bpb": 1.3498528191332824
+    },
+    "full": {
+      "num_posts": 6060,
+      "total_raw_chars": 917529,
+      "total_raw_bytes": 926462,
+      "total_target_tokens": 999857,
+      "total_correct": 724209,
+      "total_loss_nats": 919907.2328491211,
+      "truncated_posts": 0,
+      "marker_loss_nats": 0.9200387983972919,
+      "marker_accuracy": 0.7243125766984679,
+      "marker_perplexity": 2.5093877482704285,
+      "raw_char_bpc": 1.4464345027888121,
+      "raw_byte_bpb": 1.4324878979486648
+    }
+  }
+}
