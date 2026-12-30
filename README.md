@@ -1,40 +1,37 @@
 # Deep Learning Sequence Modelling
 
-Sequence modelling of Donald Trump's public social media posts (2009–2025): character-level LSTM, GRU, and hand-written transformer baselines compared against full fine-tuning of a pre-trained causal transformer (`HuggingFaceTB/SmolLM2-360M`).
+## Introduction
 
-## Requirements
+This project explores how well different language models can learn and reproduce the writing style of Donald Trump from his public social media posts published between 2009 and 2025. It compares character-level LSTM and GRU models, a transformer implemented in PyTorch, and a fine-tuned SmolLM2-360M model.
 
-- [uv](https://docs.astral.sh/uv/)
-- Python 3.13 or newer
-- A CUDA GPU (for example, Colab or Kaggle T4) for training
-
-## Setup
-
-```shell
-uv sync
-```
-
-## Run SmolLM2-360M fine-tuning
-
-Open and run `notebooks/smollm2-pretrained-transformer.ipynb` on a CUDA GPU (for example, Colab or Kaggle T4). The model wrapper lives in `src/dl_seq_modeling/models/pretrained_transformer.py` alongside `gru.py` and `lstm.py`.
+The project covers data preparation, model training and tuning, text generation, and evaluation. The evaluation looks at prediction performance as well as the style, variety, repetition, and similarity to training data of the generated text. A separate classification model is also used to study how well tweet text can be distinguished from posts by other political figures.
 
 ## Project structure
 
-- `char_to_idx.json` — character vocabulary (496 entries) matching `saved_models/gru_best_model.pth`
-- `src/dl_seq_modeling/`
-  - `dataset.py` — shared loader and year-stratified 80/10/10 split (`seed=42`)
-  - `dataset/` — raw and combined CSV datasets, merging and ablation notebooks
-  - `models/` — `gru.py`, `lstm.py`, `pretrained_transformer.py`, hand-written `transformer.ipynb`, and `classification_model.ipynb`
-- `notebooks/`
-  - Baseline, preprocessing, and Optuna tuning notebooks for the LSTM, GRU, and hand-written transformer
-  - `smollm2-pretrained-transformer.ipynb` — data cleaning, fine-tuning, generation, and GRU comparison for `SmolLM2-360M`
-- `saved_models/`
-  - `gru_best_model.pth` — trained weights for the tuned GRU
-  - `gru_eval/` — exact GRU test metrics and benchmark samples
-  - `pretrained_transformer/` — saved metrics, samples, and plots (large model weights are gitignored)
-
-## Documentation
-
-- `USER_GUIDE.md` — how to navigate the repo, inspect saved results, and re-run the pipeline
-- `REPORT_NOTES.md` — concise summary tables and key figures for the report
-- `LLM_FINETUNING_EXPLANATION.md` — step-by-step walkthrough of the full pipeline, design choices, and limitations
+- `dataset-processing-exploration/` — source and combined tweet data, along with notebooks and notes for data exploration, preparation, and merging.
+  - `combined_tweets.csv` — combined tweet dataset used in the project.
+  - `djt_posts_dec2025-selected-columns.csv` — a selected-column export of the December 2025 posts.
+  - `combining-data.ipynb` — notebook for combining datasets.
+  - `data-preprocessing-2009-2025.ipynb` and `data-processing-experiments.ipynb` — data-cleaning and preprocessing work.
+  - `Data preprocessing.docx` — written notes on the preprocessing work.
+- `evaluation_outputs/` — exported evaluation data, metrics, and generated samples. The files cover prediction baselines and results by time period, recurrent-model comparisons, writing style, generation diversity, qualitative comparisons, and similarity or exact-match checks.
+- `notebooks/` — notebooks for preprocessing, training, tuning, generation, and evaluation.
+  - `data-preprocessing-lstm-gru-tweets.ipynb` and `data-processing-transformer-tweets.ipynb` — prepare data for the recurrent and transformer models.
+  - `recurrent_baseline.ipynb` — trains baseline recurrent models.
+  - `gru-tuning-bayesian-optimisation.ipynb` and `gru-tuned-final.ipynb` — tune the GRU and run the selected configuration.
+  - `smollm2-pretrained-transformer.ipynb` — fine-tunes SmolLM2 and generates text.
+  - `evaluation.ipynb` — compares model predictions and generated text.
+- `results/` — model outputs from training and generation, including metrics, sample text, and plots.
+  - `gru/`, `lstm/`, and `transformer/` — results for the baseline models.
+  - `gru-bayesian-tuning/` — tuning history and plots from Bayesian optimisation.
+  - `gru-tuned-best/` — results and generated samples from the selected tuned GRU.
+- `saved_models/` — saved model checkpoints and supporting files.
+  - `classification/` — the trained classifier and its TF-IDF vectorizer.
+  - `gru-tuned-best/` — the selected GRU checkpoint and its character vocabulary.
+  - `gru_eval/` — prepared evaluation data and generated GRU samples.
+  - `recurrent_baseline/` — baseline recurrent-model metrics.
+- `src/dl_seq_modeling/models/` — PyTorch model implementations.
+  - `lstm.py` and `gru.py` — recurrent language models.
+  - `transformer.py` — the project’s transformer language model.
+  - `pretrained_transformer.py` — wrapper for a pre-trained causal language model.
+  - `classification_model.py` — tweet-cleaning and TF-IDF logistic-regression classification workflow.
