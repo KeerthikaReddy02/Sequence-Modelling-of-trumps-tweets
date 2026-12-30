@@ -25,6 +25,7 @@ The project covers data preparation, model training and tuning, text generation,
   - `gru/`, `lstm/`, and `transformer/` — results for the baseline models.
   - `gru-bayesian-tuning/` — tuning history and plots from Bayesian optimisation.
   - `gru-tuned-best/` — results and generated samples from the selected tuned GRU.
+  - `pretrained-transformer/` — metrics and plots from the fine-tuned SmolLM2 model.
 - `saved_models/` — saved model checkpoints and supporting files.
   - `classification/` — the trained classifier and its TF-IDF vectorizer.
   - `gru-tuned-best/` — the selected GRU checkpoint and its character vocabulary.
