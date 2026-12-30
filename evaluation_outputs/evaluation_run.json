@@ -1,0 +1,109 @@
+{
+  "seed": 42,
+  "prompt_words": 5,
+  "requested_prompts": 100,
+  "selected_prompts": 100,
+  "temperature": 0.7,
+  "max_continuation_chars": 200,
+  "gru_max_length": 3225,
+  "gru_batch_size": 32,
+  "python": "3.14.3",
+  "package_versions": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "matplotlib": "3.11.2",
+    "scikit-learn": "1.10.0",
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "joblib": "1.6.0",
+    "tqdm": "4.70.2"
+  },
+  "gru_checkpoint_verified": true,
+  "common_test_texts_match": true,
+  "smol_checkpoint_confirmed_by_user": true,
+  "run_generation": true,
+  "run_missing_gru_metrics": true,
+  "artifact_paths": {
+    "GRU train dataset": "saved_models/gru_eval/prepared_data/train.csv",
+    "GRU val dataset": "saved_models/gru_eval/prepared_data/val.csv",
+    "GRU test dataset": "saved_models/gru_eval/prepared_data/test.csv",
+    "SmolLM2 train dataset": "saved_models/pretrained_transformer/prepared_data/train.csv",
+    "SmolLM2 val dataset": "saved_models/pretrained_transformer/prepared_data/val.csv",
+    "SmolLM2 test dataset": "saved_models/pretrained_transformer/prepared_data/test.csv",
+    "Baseline recurrent metrics": "saved_models/recurrent_baseline/metrics.json",
+    "Preprocessed LSTM metrics": "results/lstm/lstm_results.json",
+    "Preprocessed GRU metrics": "results/gru/gru_results.json",
+    "Tuned GRU weights": "saved_models/gru-tuned-best/gru_best_tuned.pth",
+    "Tuned GRU vocabulary": "saved_models/gru-tuned-best/char_to_idx.json",
+    "Tuned GRU metrics": "results/gru-tuned-best/tuning_model_results.json",
+    "SmolLM2 metrics": "saved_models/pretrained_transformer/metrics.json",
+    "SmolLM2 configuration (regeneration only)": "saved_models/pretrained_transformer/best_model/config.json",
+    "SmolLM2 tokenizer (regeneration only)": "saved_models/pretrained_transformer/best_model/tokenizer_config.json",
+    "Scratch Transformer metrics": "results/transformer/transformer_results.json",
+    "Authorship classifier": "saved_models/classification/classifier.joblib",
+    "Authorship vectorizer": "saved_models/classification/vectorizer.joblib",
+    "Saved GRU continuations": "evaluation_outputs/gru_samples.jsonl",
+    "Saved SmolLM2 continuations": "evaluation_outputs/smol_samples.jsonl"
+  },
+  "evaluations": [
+    {
+      "Evaluation": "Dataset integrity",
+      "Available": true
+    },
+    {
+      "Evaluation": "Baseline LSTM and GRU",
+      "Available": true
+    },
+    {
+      "Evaluation": "Preprocessed LSTM and GRU",
+      "Available": true
+    },
+    {
+      "Evaluation": "Tuned GRU",
+      "Available": true
+    },
+    {
+      "Evaluation": "SmolLM2 prediction",
+      "Available": true
+    },
+    {
+      "Evaluation": "Scratch Transformer",
+      "Available": true
+    },
+    {
+      "Evaluation": "GRU generation",
+      "Available": true
+    },
+    {
+      "Evaluation": "SmolLM2 generation",
+      "Available": true
+    },
+    {
+      "Evaluation": "Authorship classification",
+      "Available": true
+    }
+  ],
+  "artifact_sha256": {
+    "GRU train dataset": "36b06320b568c0aef59b25891b3254d427c5faf24e99c0332514adddf9f928df",
+    "GRU val dataset": "cd33798ba1673e68dcb1d62751acea57a9e4ba75fd98fdd598a00706cb4ecbe1",
+    "GRU test dataset": "fb6e77db07ff9aea3e8301b6f00ada4bad5a379bc01b19f2f720719b615c2e03",
+    "SmolLM2 train dataset": "1513344ff4e13f21c48803ec37e2837f0255d1cb0f876a3c2095433bbe43068a",
+    "SmolLM2 val dataset": "9e87f30ff8aa8d107630738d91ff027dbf776b1bd9707501a30558d2ca4c17e1",
+    "SmolLM2 test dataset": "759257fdcbae388cefb9daef9f895a8f748aec5e377ecd115c2e1b3045b70e06",
+    "Baseline recurrent metrics": "50df1b90bd990635772690a519462cd5f2e51903ec5e5d4895b6c87e55049d06",
+    "Preprocessed LSTM metrics": "40276e0da662561769533746f6e159ea33e971311af9a1bbe68a386d4156e034",
+    "Preprocessed GRU metrics": "3d94a5fadc80cac8ad6ee783441fb373e2e864e0706e14a509acd81688f27aa8",
+    "Tuned GRU weights": "9784bec0bf105ffb988876f9f7f5d191ea554203f6b7b2881060f1ff61461548",
+    "Tuned GRU vocabulary": "542f0f8d2968d5541028eaf6971862e613310e2a73bfd7e171edefda4d04bbd7",
+    "Tuned GRU metrics": "00e1a7ab3eec6941806a74eaa4687678c8b73ce982dc6b1862337b82a7763371",
+    "SmolLM2 metrics": "d6a0fd960a8c51e2658282105c2496134979c257b6b3f2b262671d62bc974363",
+    "SmolLM2 configuration (regeneration only)": "3433c19c91488c2f10da32131d1bcd86e136f387926598b504acc750eff3041f",
+    "SmolLM2 tokenizer (regeneration only)": "9e72c8cc1678afe33c1075252443b80211311361354a7f68e6d8748bc119a115",
+    "Scratch Transformer metrics": "da285238a8eeefd5dbcf5d39a73cdd6f1968b12d7c20aafd06c9680b3234ec43",
+    "Authorship classifier": "89d8305f5c28eba61fbb5abe32fdca6f80492c2a02b998504216e261aef0b562",
+    "Authorship vectorizer": "81b2fcfc1ad7119768e20b01fd7beaa11db5002dd2b20d45988ab8c5cbeed212",
+    "Saved GRU continuations": "44f9bc7eb87d2b35ed10d2484543861b13ca4353691d35368bf3e27435911fa3",
+    "Saved SmolLM2 continuations": "40f56920b36f7c5913cabb64e7a3ef8c20a178761673d25398f1938cfb3b83f8"
+  },
+  "length_matched_prompts": 100
+}

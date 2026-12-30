@@ -1,0 +1,4 @@
+model,Samples,Mean_similarity,Median_similarity,Highest_similarity
+Real Trump tweets,100,0.3625225,0.30353695,1.0000001
+SmolLM2,98,0.36647847,0.3311345,0.7251721
+Tuned GRU,100,0.38908195,0.31808937,0.98281896

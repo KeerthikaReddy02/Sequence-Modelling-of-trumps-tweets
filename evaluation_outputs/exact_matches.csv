@@ -1,0 +1,4 @@
+model,Samples,Exact_matches
+Real Trump tweets,100,1
+SmolLM2,100,1
+Tuned GRU,100,0

@@ -1,0 +1,14 @@
+{
+    "source": "Recorded test results from recurrent_baseline.ipynb",
+    "dataset": "fschlatt/trump-tweets",
+    "LSTM": {
+        "test_loss": 1.2714,
+        "accuracy": 0.6445,
+        "perplexity": 3.5657
+    },
+    "GRU": {
+        "test_loss": 1.2302,
+        "accuracy": 0.6573,
+        "perplexity": 3.4220
+    }
+}

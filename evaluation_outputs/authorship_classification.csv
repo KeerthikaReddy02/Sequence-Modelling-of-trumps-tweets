@@ -1,0 +1,4 @@
+model,Samples,Trump_classification_rate,Mean_trump_probability
+Real Trump tweets,100,0.91,0.7806072472806089
+SmolLM2,100,0.94,0.8480914729093461
+Tuned GRU,100,0.96,0.8985770595283777
